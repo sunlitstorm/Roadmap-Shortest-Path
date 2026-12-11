@@ -6,10 +6,10 @@ The project implements graph algorithms and data structures to analyze road netw
 
 ## Features
 
-- **Shortest-distance routing:** Finds the route with the lowest total distance.
+- **Shortest-distance routing:** Finds routes with the lowest total distance.
 - **Shortest-time routing:** Calculates travel time using road distance and speed.
 - **Graph connectivity analysis:** Checks whether every location is reachable from every other location.
-- **Path reconstruction:** Reconstructs and displays the optimal route between two locations.
+- **Path reconstruction:** Reconstructs and displays optimal routes between locations.
 - **Input validation:** Handles invalid locations, malformed trip requests, and invalid road data.
 - **Multiple trip requests:** Processes multiple routing requests from a single input file.
 
@@ -42,7 +42,7 @@ Roadmap-Shortest-Path/
 │       ├── FileParser.java
 │       ├── GraphAlgorithms.java
 │       ├── GraphAlgorithmsBenchmark.java
-|       ├── GraphAlgorithmsTest.java
+│       ├── GraphAlgorithmsTest.java
 │       ├── IndexMinPQ.java
 │       ├── Optimizer.java
 │       ├── Segment.java
@@ -88,7 +88,7 @@ java -cp out onTheRoad.TestGraphs
 
 The optimizer reads three sections from a text file: locations, road segments, and trip requests.
 
-Lines beginning with `#` are comments and are ignored.
+Lines beginning with `#` are treated as comments and ignored.
 
 ### 1. Locations
 
@@ -129,6 +129,48 @@ start_vertex end_vertex optimization
 
 The optimizer processes each request and displays the selected route and its total cost.
 
+## Running the Tests
+
+Compile the project:
+
+```bash
+javac -d out src/onTheRoad/*.java
+```
+
+Run the automated graph algorithm tests:
+
+```bash
+java -cp out onTheRoad.GraphAlgorithmsTest
+```
+
+A successful run prints:
+
+```text
+All GraphAlgorithms tests passed.
+```
+
+The tests cover shortest-path calculation, source-to-source paths, unreachable destinations, strong connectivity, edge reversal, invalid vertices, and negative edge weights.
+
+## Running the Benchmark
+
+Compile the project:
+
+```bash
+javac -d out src/onTheRoad/*.java
+```
+
+Run the Dijkstra performance benchmark:
+
+```bash
+java -cp out onTheRoad.GraphAlgorithmsBenchmark
+```
+
+The benchmark generates reproducible weighted directed graphs of increasing sizes, performs warm-up runs, and measures the median execution time across multiple runs.
+
+Graph construction is excluded from the timed section. The measurements include graph validation and shortest-path computation.
+
+See [Benchmark Results](docs/BENCHMARKS.md) for the benchmark methodology, measured runtimes, and performance analysis.
+
 ## Sample Output
 
 The sample dataset contains 15 locations, 40 directed road segments, and 4 trip requests.
@@ -147,6 +189,23 @@ Continue to 3rd St & 103rd Ave (0.08 miles)
 Total distance: 6.09 miles
 ```
 
+See [Sample Output](docs/sample-output.txt) for the complete output.
+
+## Documentation
+
+- [Architecture and Design](docs/ARCHITECTURE.md): Explains the system architecture, class responsibilities, graph representation, algorithm implementation, and design decisions.
+- [Benchmark Results](docs/BENCHMARKS.md): Describes the benchmark methodology and performance measurements.
+- [Sample Output](docs/sample-output.txt): Contains the complete output from the sample dataset.
+
 ## Design Considerations
 
-The project separates graph representation,
+The project separates graph representation, input parsing, routing algorithms, and application execution into distinct classes.
+
+- **Graph representation:** Locations are represented as vertices, while road segments are represented as weighted directed edges.
+- **Separate optimization weights:** Distance-based routing uses road distance as its edge weight. Time-based routing uses distance divided by speed.
+- **Shortest-path computation:** Dijkstra's algorithm uses an indexed minimum priority queue to efficiently select the next vertex with the smallest known distance.
+- **Connectivity validation:** Strong connectivity is checked using breadth-first search on both the original graph and its reversed graph.
+- **Input validation:** Parsing and model classes validate input before routing begins, helping prevent malformed data from entering the graph.
+- **Path reconstruction:** Predecessor information is used to reconstruct the selected route and calculate its total cost.
+
+For a more detailed explanation of the system and algorithm flow, see [Architecture and Design](docs/ARCHITECTURE.md).
