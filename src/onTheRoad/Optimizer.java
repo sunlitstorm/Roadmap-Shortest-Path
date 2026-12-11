@@ -1,50 +1,66 @@
+
 package onTheRoad;
+
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Class whose main method reads in description of graph and trip requests,
- * and then returns shortest paths (according to distance or time) from one
- * given vertex to another.  The input file is given by a command line argument.
+ * Reads a road network and processes trip requests by calculating
+ * shortest routes based on distance or estimated travel time.
+ *
+ * The input file path must be provided as a command-line argument.
+ *
  * @author Grace Ndlovu
  * @date 12/01/2026
  */
-
 public class Optimizer {
-	public static void main(String[] args) {
-		if (args.length != 1) {
-			System.out.println("Please provide an input file.");
-			return;
-		}
 
-		FileParser parser = new FileParser(args[0]);
+    /**
+     * Runs the route optimizer.
+     *
+     * Reads the input file, constructs distance and travel-time graphs,
+     * checks whether the network is strongly connected, and processes
+     * each trip request using Dijkstra's shortest-path algorithm.
+     *
+     * @param args command-line arguments; expects one input file path
+     */
+    public static void main(String[] args) {
+        if (args.length != 1) {
+            System.out.println("Please provide an input file.");
+            return;
+        }
 
-		// Get the locations and build both graphs.
-		java.util.List<String> vertices = parser.getVertices();
-		EdgeWeightedDigraph distanceGraph = parser.makeGraph(true);
-		EdgeWeightedDigraph timeGraph = parser.makeGraph(false);
+        try {
+            FileParser parser = new FileParser(args[0]);
 
-		// Check whether the graph is strongly connected.
-		if (!GraphAlgorithms.isStronglyConnected(distanceGraph)) {
-			System.out.println("The graph is not strongly connected.");
-			return;
-		}
+            // Get locations and build both graphs.
+            List<String> vertices = parser.getVertices();
+            EdgeWeightedDigraph distanceGraph = parser.makeGraph(true);
+            EdgeWeightedDigraph timeGraph = parser.makeGraph(false);
 
-		// Process each trip request.
-		for (TripRequest trip : parser.getTrips()) {
-			EdgeWeightedDigraph graph;
+            // Check whether the graph is strongly connected.
+            if (!GraphAlgorithms.isStronglyConnected(distanceGraph)) {
+                System.out.println("The graph is not strongly connected.");
+                return;
+            }
 
-			if (trip.isDistance()) {
-				graph = distanceGraph;
-			} else {
-				graph = timeGraph;
-			}
+            // Process each trip request.
+            for (TripRequest trip : parser.getTrips()) {
+                EdgeWeightedDigraph graph = trip.isDistance()
+                        ? distanceGraph : timeGraph;
 
-			java.util.ArrayList<DirectedEdge> path =
-					GraphAlgorithms.getShortestPath(
-							graph, trip.getStart(), trip.getEnd()
-					);
+                ArrayList<DirectedEdge> path =
+                        GraphAlgorithms.getShortestPath(
+                                graph, trip.getStart(), trip.getEnd()
+                        );
 
-			GraphAlgorithms.printShortestPath(
-					path, trip.isDistance(), vertices
-			);
-		}
-	}
+                GraphAlgorithms.printShortestPath(
+                        path, trip.isDistance(), vertices
+                );
+            }
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
 }

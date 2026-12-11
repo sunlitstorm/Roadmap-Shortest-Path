@@ -1,9 +1,5 @@
-package onTheRoad;
 
-/**
- * Common algorithms for Graphs. 
- * They all assume working with a EdgeWeightedDirected graph.
- */
+package onTheRoad;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -11,284 +7,418 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 
+/**
+ * Provides graph algorithms for weighted directed graphs, including
+ * breadth-first search, edge reversal, strong connectivity, and
+ * Dijkstra's shortest-path algorithm.
+ */
 public class GraphAlgorithms {
 
-	/**
-	 * Reverses the edges of a graph
-	 * 
-	 * @param g
-	 *            edge weighted directed graph
-	 * @return graph like g except all edges are reversed
-	 */
-	public static EdgeWeightedDigraph graphEdgeReversal(EdgeWeightedDigraph G) {
-		EdgeWeightedDigraph reversed = new EdgeWeightedDigraph(G.V());
+    /**
+     * Reverses every directed edge in a graph while preserving
+     * its weight.
+     *
+     * @param graph the weighted directed graph
+     * @return a new graph with all edges reversed
+     * @throws IllegalArgumentException if the graph is null
+     */
+    public static EdgeWeightedDigraph graphEdgeReversal(
+            EdgeWeightedDigraph graph) {
 
-		for (int v = 0; v < G.V(); v++) {
-			for (DirectedEdge edge : G.adj(v)) {
-				reversed.addEdge(
-					new DirectedEdge(edge.to(), edge.from(), edge.weight())
-				);
-			}
-		}
+        if (graph == null) {
+            throw new IllegalArgumentException("Graph cannot be null");
+        }
 
-		return reversed;
-	}
+        EdgeWeightedDigraph reversed =
+                new EdgeWeightedDigraph(graph.V());
 
-	/**
-	 * Performs breadth-first search of g from vertex start.
-	 * 
-	 * @param g
-	 *            directed edge weighted graph
-	 * @param start
-	 *            index of starting vertex for search
-	 */
-	public static void breadthFirstSearch(EdgeWeightedDigraph G, int s) {
-		Deque<Integer> queue = new ArrayDeque<>();
+        for (int v = 0; v < graph.V(); v++) {
+            for (DirectedEdge edge : graph.adj(v)) {
+                reversed.addEdge(
+                        new DirectedEdge(
+                                edge.to(), edge.from(), edge.weight()
+                        )
+                );
+            }
+        }
 
-		G.reset();
+        return reversed;
+    }
 
-		queue.add(s);
-		G.setDist(s, 0);
-		G.visit(new DirectedEdge(s, s, 0), 0);
+    /**
+     * Performs breadth-first search from a starting vertex.
+     * Records which vertices are reachable from the start.
+     *
+     * @param graph the weighted directed graph
+     * @param start the starting vertex index
+     * @throws IllegalArgumentException if the graph is null or
+     *         the starting vertex is invalid
+     */
+    public static void breadthFirstSearch(
+            EdgeWeightedDigraph graph, int start) {
 
-		while (!queue.isEmpty()) {
-			int v = queue.remove();
+        validateVertex(graph, start);
 
-			for (DirectedEdge edge : G.adj(v)) {
-				int w = edge.to();
+        Deque<Integer> queue = new ArrayDeque<>();
 
-				if (!G.isVisited(w)) {
-					G.visit(edge, G.getDist(v) + edge.weight());
-					queue.add(w);
-				}
-			}
-		}
-	}
+        graph.reset();
+        graph.visit(new DirectedEdge(start, start, 0), 0);
+        queue.add(start);
 
-	/**
-	 * Calculates whether the graph is strongly connected
-	 * 
-	 * @param g
-	 *            directed edge weighted graph
-	 * @return whether graph g is strongly connected.
-	 */
-	public static boolean isStronglyConnected(EdgeWeightedDigraph G) {
-		breadthFirstSearch(G, 0);
+        while (!queue.isEmpty()) {
+            int current = queue.remove();
 
-		for (int v = 0; v < G.V(); v++) {
-			if (!G.isVisited(v)) {
-				return false;
-			}
-		}
+            for (DirectedEdge edge : graph.adj(current)) {
+                int next = edge.to();
 
-		EdgeWeightedDigraph reversed = graphEdgeReversal(G);
-		breadthFirstSearch(reversed, 0);
+                if (!graph.isVisited(next)) {
+                    graph.visit(edge, graph.getDist(current)
+                            + edge.weight());
+                    queue.add(next);
+                }
+            }
+        }
+    }
 
-		for (int v = 0; v < reversed.V(); v++) {
-			if (!reversed.isVisited(v)) {
-				return false;
-			}
-		}
+    /**
+     * Determines whether every vertex in a directed graph can reach
+     * every other vertex.
+     *
+     * Uses breadth-first search on both the original graph and
+     * its reversed graph.
+     *
+     * @param graph the weighted directed graph
+     * @return true if the graph is strongly connected; false otherwise
+     * @throws IllegalArgumentException if the graph is null
+     */
+    public static boolean isStronglyConnected(
+            EdgeWeightedDigraph graph) {
 
-		return true;
-	}
+        if (graph == null) {
+            throw new IllegalArgumentException("Graph cannot be null");
+        }
 
-	/**
-	 * Runs Dijkstra's algorithm on path to calculate the shortest path from
-	 * starting vertex to every other vertex of the graph.
-	 * 
-	 * @param g
-	 *            directed edge weighted graph
-	 * @param s
-	 *            starting vertex
-	 * @return a hashmap where a key-value pair <i, path_i> corresponds to the i-th
-	 *         vertex and path_i is an arraylist that contains the edges along the
-	 *         shortest path from s to i.
-	 */
-	public static HashMap<Integer, ArrayList<DirectedEdge>> dijkstra(EdgeWeightedDigraph g, int s) {
+        if (graph.V() == 0) {
+            return false;
+        }
 
-		g.reset();
+        breadthFirstSearch(graph, 0);
 
-		// Start every vertex at infinity.
-		for (int v = 0; v < g.V(); v++) {
-			g.setDist(v, Double.POSITIVE_INFINITY);
-		}
+        for (int v = 0; v < graph.V(); v++) {
+            if (!graph.isVisited(v)) {
+                return false;
+            }
+        }
 
-		// The starting vertex has distance zero.
-		g.setDist(s, 0.0);
+        EdgeWeightedDigraph reversed = graphEdgeReversal(graph);
+        breadthFirstSearch(reversed, 0);
 
-		IndexMinPQ<Double> pq = new IndexMinPQ<>(g.V());
-		pq.insert(s, 0.0);
+        for (int v = 0; v < reversed.V(); v++) {
+            if (!reversed.isVisited(v)) {
+                return false;
+            }
+        }
 
-		// Find shortest distances.
-		while (!pq.isEmpty()) {
-			int v = pq.delMin();
+        return true;
+    }
 
-			// Mark this vertex as visited.
-			DirectedEdge previous = g.getEdgeTo(v);
+    /**
+     * Runs Dijkstra's algorithm from a starting vertex and
+     * reconstructs the shortest path to every reachable vertex.
+     *
+     * All edge weights must be nonnegative.
+     *
+     * @param graph the weighted directed graph
+     * @param start the starting vertex
+     * @return a map from each vertex to its shortest path from start;
+     *         unreachable vertices have empty paths
+     * @throws IllegalArgumentException if the graph is null, the
+     *         starting vertex is invalid, or an edge has a negative
+     *         or non-finite weight
+     */
+    public static HashMap<Integer, ArrayList<DirectedEdge>> dijkstra(
+            EdgeWeightedDigraph graph, int start) {
 
-			if (previous == null) {
-				g.visit(new DirectedEdge(v, v, 0), g.getDist(v));
-			} else {
-				g.visit(previous, g.getDist(v));
-			}
+        validateVertex(graph, start);
+        validateEdgeWeights(graph);
 
-			// Check every outgoing edge.
-			for (DirectedEdge edge : g.adj(v)) {
-				int w = edge.to();
-				double newDist = g.getDist(v) + edge.weight();
+        graph.reset();
 
-				if (!g.isVisited(w) && newDist < g.getDist(w)) {
-					g.setDist(w, newDist);
-					g.setEdgeTo(edge);
+        for (int v = 0; v < graph.V(); v++) {
+            graph.setDist(v, Double.POSITIVE_INFINITY);
+        }
 
-					if (pq.contains(w)) {
-						pq.changeKey(w, newDist);
-					} else {
-						pq.insert(w, newDist);
-					}
-				}
-			}
-		}
+        graph.setDist(start, 0.0);
 
-		// Build the shortest path to each vertex.
-		HashMap<Integer, ArrayList<DirectedEdge>> paths = new HashMap<>();
+        IndexMinPQ<Double> pq = new IndexMinPQ<>(graph.V());
+        pq.insert(start, 0.0);
 
-		for (int v = 0; v < g.V(); v++) {
-			ArrayList<DirectedEdge> path = new ArrayList<>();
-			int current = v;
+        while (!pq.isEmpty()) {
+            int current = pq.delMin();
 
-			while (current != s) {
-				DirectedEdge edge = g.getEdgeTo(current);
+            DirectedEdge previous = graph.getEdgeTo(current);
 
-				// No path exists to this vertex.
-				if (edge == null) {
-					path.clear();
-					break;
-				}
+            if (previous == null) {
+                graph.visit(
+                        new DirectedEdge(current, current, 0),
+                        graph.getDist(current)
+                );
+            } else {
+                graph.visit(previous, graph.getDist(current));
+            }
 
-				path.add(0, edge);
-				current = edge.from();
-			}
+            for (DirectedEdge edge : graph.adj(current)) {
+                int next = edge.to();
+                double newDistance =
+                        graph.getDist(current) + edge.weight();
 
-			paths.put(v, path);
-		}
+                if (!graph.isVisited(next)
+                        && newDistance < graph.getDist(next)) {
 
-		return paths;
+                    graph.setDist(next, newDistance);
+                    graph.setEdgeTo(edge);
 
-	}
+                    if (pq.contains(next)) {
+                        pq.changeKey(next, newDistance);
+                    } else {
+                        pq.insert(next, newDistance);
+                    }
+                }
+            }
+        }
 
-	/**
-	 * Computes shortest path from start to end using Dijkstra's algorithm.
-	 *
-	 * @param g
-	 *            directed graph
-	 * @param start
-	 *            starting node in search for shortest path
-	 * @param end
-	 *            ending node in search for shortest path
-	 * @return a list of edges in that shortest path in correct order
-	 */
-	public static ArrayList<DirectedEdge> getShortestPath(
-			EdgeWeightedDigraph g, int start, int end) {
+        HashMap<Integer, ArrayList<DirectedEdge>> paths =
+                new HashMap<>();
 
-		// Run Dijkstra to find paths from the starting vertex.
-		HashMap<Integer, ArrayList<DirectedEdge>> paths = dijkstra(g, start);
+        for (int v = 0; v < graph.V(); v++) {
+            ArrayList<DirectedEdge> path = new ArrayList<>();
 
-		// Get the path to the destination.
-		return paths.get(end);
-	}
+            if (v != start
+                    && graph.getDist(v) != Double.POSITIVE_INFINITY) {
 
-	/**
-	 * Using the output from getShortestPath, print the shortest path
-	 * between two nodes
-	 * 
-	 * @param path shortest path from start to end
-	 * @param isDistance prints it based on distance (true) or time (false)
-	 */
-	public static void printShortestPath(
-			ArrayList<DirectedEdge> path, boolean isDistance, List<String> vertices) {
+                int current = v;
 
-		if (path == null || path.isEmpty()) {
-			System.out.println("No path found.");
-			return;
-		}
+                while (current != start) {
+                    DirectedEdge edge = graph.getEdgeTo(current);
 
-		int start = path.get(0).from();
+                    if (edge == null) {
+                        path.clear();
+                        break;
+                    }
 
-		if (isDistance) {
-			System.out.println("Shortest distance from " + vertices.get(start)
-					+ " to " + vertices.get(path.get(path.size() - 1).to()) + " is");
-		} else {
-			System.out.println("Shortest driving time from " + vertices.get(start)
-					+ " to " + vertices.get(path.get(path.size() - 1).to()) + " is");
-		}
+                    path.add(0, edge);
+                    current = edge.from();
+                }
+            }
 
-		System.out.println();
-		System.out.println(" Begin at " + vertices.get(start));
+            paths.put(v, path);
+        }
 
-		double total = 0.0;
+        return paths;
+    }
 
-		for (DirectedEdge edge : path) {
-			int destination = edge.to();
-			double weight = edge.weight();
+    /**
+     * Finds the shortest path between two vertices using Dijkstra's
+     * algorithm.
+     *
+     * @param graph the weighted directed graph
+     * @param start the starting vertex
+     * @param end the destination vertex
+     * @return the ordered list of edges in the shortest path;
+     *         an empty list if start equals end or no path exists
+     */
+    public static ArrayList<DirectedEdge> getShortestPath(
+            EdgeWeightedDigraph graph, int start, int end) {
 
-			if (isDistance) {
-				System.out.println(" Continue to " + vertices.get(destination)
-						+ " (" + weight + " miles)");
-			} else {
-				System.out.println(" Continue to " + vertices.get(destination)
-						+ " (" + hoursToHMS(weight) + ")");
-			}
+        validateVertex(graph, start);
+        validateVertex(graph, end);
 
-			total += weight;
-		}
+        HashMap<Integer, ArrayList<DirectedEdge>> paths =
+                dijkstra(graph, start);
 
-		System.out.println();
+        return paths.get(end);
+    }
 
-		if (isDistance) {
-			System.out.println("Total distance: " + total + " miles");
-		} else {
-			System.out.println("Total time: " + hoursToHMS(total));
-		}
+    /**
+     * Prints a shortest path, including each location visited and
+     * the total distance or travel time.
+     *
+     * @param path the ordered shortest-path edges
+     * @param isDistance true to display distance, false to display time
+     * @param vertices the location names corresponding to graph vertices
+     * @throws IllegalArgumentException if the vertices list is null
+     *         or the path contains invalid vertex indices
+     */
+    public static void printShortestPath(
+            ArrayList<DirectedEdge> path,
+            boolean isDistance,
+            List<String> vertices) {
 
-		System.out.println();
-	}
+        if (vertices == null) {
+            throw new IllegalArgumentException(
+                    "Vertex list cannot be null"
+            );
+        }
 
-	/**
-	 * Converts hours (in decimal) to hours, minutes, and seconds
-	 * 
-	 * @param rawhours
-	 *            time elapsed
-	 * @return Equivalent of rawhours in hours, minutes, and seconds (to nearest
-	 *         10th of a second)
-	 */
-	private static String hoursToHMS(double rawhours) {
-		int hours = (int) rawhours;
+        if (path == null) {
+            System.out.println("No path found.");
+            return;
+        }
 
-		double remainingMinutes = (rawhours - hours) * 60;
-		int minutes = (int) remainingMinutes;
+        if (path.isEmpty()) {
+            System.out.println("No route needed. Start and destination "
+                    + "are the same, or no path exists.");
+            return;
+        }
 
-		double seconds = (remainingMinutes - minutes) * 60;
-		seconds = Math.round(seconds * 10.0) / 10.0;
+        int start = path.get(0).from();
+        int end = path.get(path.size() - 1).to();
 
-		if (seconds >= 60.0) {
-			seconds = 0.0;
-			minutes++;
-		}
+        validateDisplayVertex(start, vertices);
+        validateDisplayVertex(end, vertices);
 
-		if (minutes >= 60) {
-			minutes -= 60;
-			hours++;
-		}
+        if (isDistance) {
+            System.out.println("Shortest distance from "
+                    + vertices.get(start) + " to "
+                    + vertices.get(end) + " is");
+        } else {
+            System.out.println("Shortest driving time from "
+                    + vertices.get(start) + " to "
+                    + vertices.get(end) + " is");
+        }
 
-		if (hours > 0) {
-			return hours + " hrs " + minutes + " mins " + seconds + " secs";
-		} else if (minutes > 0) {
-			return minutes + " mins " + seconds + " secs";
-		} else {
-			return seconds + " secs";
-		}
-	}
+        System.out.println();
+        System.out.println(" Begin at " + vertices.get(start));
 
+        double total = 0.0;
+
+        for (DirectedEdge edge : path) {
+            int destination = edge.to();
+            validateDisplayVertex(destination, vertices);
+
+            double weight = edge.weight();
+
+            if (isDistance) {
+                System.out.println(" Continue to "
+                        + vertices.get(destination)
+                        + " (" + weight + " miles)");
+            } else {
+                System.out.println(" Continue to "
+                        + vertices.get(destination)
+                        + " (" + hoursToHMS(weight) + ")");
+            }
+
+            total += weight;
+        }
+
+        System.out.println();
+
+        if (isDistance) {
+            System.out.println("Total distance: "
+                    + total + " miles");
+        } else {
+            System.out.println("Total time: " + hoursToHMS(total));
+        }
+
+        System.out.println();
+    }
+
+    /**
+     * Converts decimal hours into hours, minutes, and seconds,
+     * rounded to the nearest tenth of a second.
+     *
+     * @param rawHours elapsed time in decimal hours
+     * @return formatted elapsed time
+     */
+    private static String hoursToHMS(double rawHours) {
+        int hours = (int) rawHours;
+
+        double remainingMinutes = (rawHours - hours) * 60;
+        int minutes = (int) remainingMinutes;
+
+        double seconds =
+                (remainingMinutes - minutes) * 60;
+
+        seconds = Math.round(seconds * 10.0) / 10.0;
+
+        if (seconds >= 60.0) {
+            seconds = 0.0;
+            minutes++;
+        }
+
+        if (minutes >= 60) {
+            minutes -= 60;
+            hours++;
+        }
+
+        if (hours > 0) {
+            return hours + " hrs " + minutes
+                    + " mins " + seconds + " secs";
+        } else if (minutes > 0) {
+            return minutes + " mins " + seconds + " secs";
+        }
+
+        return seconds + " secs";
+    }
+
+    /**
+     * Checks that a graph exists and a vertex index is valid.
+     *
+     * @param graph the graph to validate
+     * @param vertex the vertex index
+     * @throws IllegalArgumentException if the graph is null or
+     *         the vertex index is invalid
+     */
+    private static void validateVertex(
+            EdgeWeightedDigraph graph, int vertex) {
+
+        if (graph == null) {
+            throw new IllegalArgumentException("Graph cannot be null");
+        }
+
+        if (vertex < 0 || vertex >= graph.V()) {
+            throw new IllegalArgumentException(
+                    "Invalid vertex index: " + vertex
+            );
+        }
+    }
+
+    /**
+     * Checks that every edge has a finite, nonnegative weight.
+     *
+     * @param graph the graph whose edges are checked
+     * @throws IllegalArgumentException if an edge has an invalid weight
+     */
+    private static void validateEdgeWeights(
+            EdgeWeightedDigraph graph) {
+
+        for (int v = 0; v < graph.V(); v++) {
+            for (DirectedEdge edge : graph.adj(v)) {
+                if (!Double.isFinite(edge.weight())
+                        || edge.weight() < 0) {
+                    throw new IllegalArgumentException(
+                            "Dijkstra's algorithm requires finite, "
+                            + "nonnegative edge weights"
+                    );
+                }
+            }
+        }
+    }
+
+    /**
+     * Checks that a vertex index is valid for a list of location names.
+     *
+     * @param vertex the vertex index
+     * @param vertices the location names
+     * @throws IllegalArgumentException if the index is invalid
+     */
+    private static void validateDisplayVertex(
+            int vertex, List<String> vertices) {
+
+        if (vertex < 0 || vertex >= vertices.size()) {
+            throw new IllegalArgumentException(
+                    "Path contains invalid vertex index: " + vertex
+            );
+        }
+    }
 }

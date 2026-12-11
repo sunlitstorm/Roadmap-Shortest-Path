@@ -1,73 +1,119 @@
+
 package onTheRoad;
 
 /**
- * Class representing a segment of a journey.  To be used in finding
- * shortest paths.
+ * Represents a directed road segment connecting two vertices.
+ * Each segment stores its starting vertex, ending vertex,
+ * distance, and travel speed.
  */
 public class Segment {
-	// index of start and end nodes
-	private int start;
-	private int end;
-	
-	// distance and travel speed on segment
-	private double distance;
-	private double speed;
-	
-	/**
-	 * String representing encoding of segment in graph
-	 * Pre: Speed must be greater than 0
-	 * @param segmentString
-	 * 	String representing segment.  Has start and end indices
-	 * as well as length (distance) and speed (for optimizing time)
-	 */
-	public Segment(String segmentString) {
-		String[] segString = segmentString.split(" ");
-		start = Integer.parseInt(segString[0]);
-		end = Integer.parseInt(segString[1]);
-		distance = Double.parseDouble(segString[2]);
-		if (distance <= 0){
-			throw new ArithmeticException("distance must be positive");
-		}
-		speed = Double.parseDouble(segString[3]);
-		if (speed <= 0) {
-			throw new ArithmeticException("speed must be positive");
-		}
-	}
 
-	/**
-	 * @return index of start node for segment
-	 */
-	public int getStart() {
-		return start;
-	}
+    private final int start;
+    private final int end;
+    private final double distance;
+    private final double speed;
 
-	/**
-	 * @return index of end node for segment
-	 */
-	public int getEnd() {
-		return end;
-	}
+    /**
+     * Constructs a road segment from a string containing four
+     * whitespace-separated values: start vertex, end vertex,
+     * distance, and speed.
+     *
+     * @param segmentString string containing the segment data
+     * @throws IllegalArgumentException if the input is null, empty,
+     *         contains an incorrect number of values, contains
+     *         invalid numbers, or has invalid vertex indices,
+     *         distance, or speed
+     */
+    public Segment(String segmentString) {
+        if (segmentString == null || segmentString.isBlank()) {
+            throw new IllegalArgumentException(
+                "Segment data cannot be empty"
+            );
+        }
 
-	/**
-	 * @return length of segment
-	 */
-	public double getDistance() {
-		return distance;
-	}
+        String[] values = segmentString.trim().split("\\s+");
 
-	/**
-	 * @return speed of segment
-	 */
-	public double getSpeed() {
-		return speed;
-	}
+        if (values.length != 4) {
+            throw new IllegalArgumentException(
+                "A segment must contain exactly four values"
+            );
+        }
 
-	/**
-	 * @return string representation of segment
-	 */
-	public String toString() {
-		return "from "+start+" to "+end+" is "+getDistance()+" units"
-				+" & goes at speed "+getSpeed();
-	}
+        try {
+            start = Integer.parseInt(values[0]);
+            end = Integer.parseInt(values[1]);
+            distance = Double.parseDouble(values[2]);
+            speed = Double.parseDouble(values[3]);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                "Segment values must be valid numbers", e
+            );
+        }
 
+        if (start < 0 || end < 0) {
+            throw new IllegalArgumentException(
+                "Vertex indices must be nonnegative"
+            );
+        }
+
+        if (!Double.isFinite(distance) || distance <= 0) {
+            throw new IllegalArgumentException(
+                "Distance must be positive and finite"
+            );
+        }
+
+        if (!Double.isFinite(speed) || speed <= 0) {
+            throw new IllegalArgumentException(
+                "Speed must be positive and finite"
+            );
+        }
+    }
+
+    /**
+     * Returns the starting vertex index.
+     *
+     * @return the starting vertex index
+     */
+    public int getStart() {
+        return start;
+    }
+
+    /**
+     * Returns the ending vertex index.
+     *
+     * @return the ending vertex index
+     */
+    public int getEnd() {
+        return end;
+    }
+
+    /**
+     * Returns the distance of this road segment.
+     *
+     * @return the segment distance
+     */
+    public double getDistance() {
+        return distance;
+    }
+
+    /**
+     * Returns the travel speed for this road segment.
+     *
+     * @return the segment speed
+     */
+    public double getSpeed() {
+        return speed;
+    }
+
+    /**
+     * Returns a readable description of this road segment.
+     *
+     * @return a string describing the endpoints, distance, and speed
+     */
+    @Override
+    public String toString() {
+        return "from " + start + " to " + end
+                + " is " + distance + " units"
+                + " & goes at speed " + speed;
+    }
 }
