@@ -55,8 +55,12 @@ public class Optimizer {
                         );
 
                 GraphAlgorithms.printShortestPath(
-                        path, trip.isDistance(), vertices
-                );
+						path,
+						trip.isDistance(),
+						vertices,
+						trip.getStart(),
+						trip.getEnd()
+				);
             }
 
         } catch (IllegalArgumentException e) {

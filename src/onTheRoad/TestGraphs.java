@@ -55,8 +55,8 @@ public class TestGraphs {
 		ArrayList<DirectedEdge> result = 
 				GraphAlgorithms.getShortestPath(testGraph, 0, 3);
 		System.out.println("Shortest path from "+ vertices.get(0) + " to " + vertices.get(3) + " is");
-		GraphAlgorithms.printShortestPath(result, true, vertices);
-		GraphAlgorithms.printShortestPath(result, false, vertices);
+		GraphAlgorithms.printShortestPath(result, true, vertices, 0, 3);
+		GraphAlgorithms.printShortestPath(result, false, vertices, 0, 3);
 	}
 
 /*

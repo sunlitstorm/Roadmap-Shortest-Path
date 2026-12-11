@@ -239,89 +239,64 @@ public class GraphAlgorithms {
         return paths.get(end);
     }
 
-    /**
-     * Prints a shortest path, including each location visited and
-     * the total distance or travel time.
-     *
-     * @param path the ordered shortest-path edges
-     * @param isDistance true to display distance, false to display time
-     * @param vertices the location names corresponding to graph vertices
-     * @throws IllegalArgumentException if the vertices list is null
-     *         or the path contains invalid vertex indices
-     */
-    public static void printShortestPath(
-            ArrayList<DirectedEdge> path,
-            boolean isDistance,
-            List<String> vertices) {
+	/**
+	 * Prints a shortest path and its total distance or travel time.
+	 *
+	 * @param path shortest path edges, or null if no path exists
+	 * @param isDistance true to display distance; false to display travel time
+	 * @param vertices names of graph vertices
+	 * @param start starting vertex index
+	 * @param end destination vertex index
+	 */
+	public static void printShortestPath(
+			ArrayList<DirectedEdge> path,
+			boolean isDistance,
+			List<String> vertices,
+			int start,
+			int end) {
 
-        if (vertices == null) {
-            throw new IllegalArgumentException(
-                    "Vertex list cannot be null"
-            );
-        }
+		if (vertices == null) {
+			throw new IllegalArgumentException("Vertex list cannot be null.");
+		}
 
-        if (path == null) {
-            System.out.println("No path found.");
-            return;
-        }
+		validateDisplayVertex(start, vertices);
+		validateDisplayVertex(end, vertices);
 
-        if (path.isEmpty()) {
-            System.out.println("No route needed. Start and destination "
-                    + "are the same, or no path exists.");
-            return;
-        }
+		if (path == null || (path.isEmpty() && start != end)) {
+			System.out.println("No path found.");
+			return;
+		}
 
-        int start = path.get(0).from();
-        int end = path.get(path.size() - 1).to();
+		if (path.isEmpty()) {
+			System.out.println(
+					"Start and destination are the same: " + vertices.get(start)
+			);
 
-        validateDisplayVertex(start, vertices);
-        validateDisplayVertex(end, vertices);
+			if (isDistance) {
+				System.out.println("Total distance: 0.0 miles");
+			} else {
+				System.out.println("Total time: 0.0 secs");
+			}
+			return;
+		}
 
-        if (isDistance) {
-            System.out.println("Shortest distance from "
-                    + vertices.get(start) + " to "
-                    + vertices.get(end) + " is");
-        } else {
-            System.out.println("Shortest driving time from "
-                    + vertices.get(start) + " to "
-                    + vertices.get(end) + " is");
-        }
+    double total = 0.0;
 
-        System.out.println();
-        System.out.println(" Begin at " + vertices.get(start));
+    System.out.print(vertices.get(path.get(0).from()));
 
-        double total = 0.0;
-
-        for (DirectedEdge edge : path) {
-            int destination = edge.to();
-            validateDisplayVertex(destination, vertices);
-
-            double weight = edge.weight();
-
-            if (isDistance) {
-                System.out.println(" Continue to "
-                        + vertices.get(destination)
-                        + " (" + weight + " miles)");
-            } else {
-                System.out.println(" Continue to "
-                        + vertices.get(destination)
-                        + " (" + hoursToHMS(weight) + ")");
-            }
-
-            total += weight;
-        }
-
-        System.out.println();
-
-        if (isDistance) {
-            System.out.println("Total distance: "
-                    + total + " miles");
-        } else {
-            System.out.println("Total time: " + hoursToHMS(total));
-        }
-
-        System.out.println();
+    for (DirectedEdge edge : path) {
+        System.out.print(" -> " + vertices.get(edge.to()));
+        total += edge.weight();
     }
+
+    System.out.println();
+
+    if (isDistance) {
+        System.out.printf("Total distance: %.2f miles%n", total);
+    } else {
+        System.out.println("Total time: " + hoursToHMS(total));
+    }
+}
 
     /**
      * Converts decimal hours into hours, minutes, and seconds,
