@@ -2,31 +2,27 @@
 
 A Java-based navigation engine that models road networks as weighted directed graphs and calculates optimal routes based on distance or estimated driving time.
 
-## Overview
-
-Roadmap represents intersections and road locations as vertices and roads connecting them as weighted directed edges. Given a map and a set of trip requests, the engine finds the most efficient route between locations.
-
-The project explores how graph algorithms can solve practical navigation problems.
+The project implements graph algorithms and data structures to analyze road networks, validate connectivity, and process multiple route requests.
 
 ## Features
 
-- Models road networks using weighted directed graphs.
-- Calculates shortest routes by distance.
-- Calculates fastest routes by estimated driving time.
-- Supports multiple trip requests from an input file.
-- Checks whether a road network is strongly connected.
-- Reconstructs and displays the sequence of locations along each route.
+- **Shortest-distance routing:** Finds the route with the lowest total distance.
+- **Shortest-time routing:** Calculates travel time using road distance and speed.
+- **Graph connectivity analysis:** Checks whether every location is reachable from every other location.
+- **Path reconstruction:** Reconstructs and displays the optimal route between two locations.
+- **Input validation:** Handles invalid locations, malformed trip requests, and invalid road data.
+- **Multiple trip requests:** Processes multiple routing requests from a single input file.
 
 ## Algorithms and Data Structures
 
-| Algorithm / Structure | Purpose |
+| Component | Purpose |
 |---|---|
-| Breadth-First Search (BFS) | Traverses the graph to check reachability |
-| Edge Reversal | Reverses directed edges |
-| Strong Connectivity | Checks whether every vertex is reachable from every other vertex |
-| Dijkstra's Algorithm | Finds shortest paths using non-negative edge weights |
-| Indexed Min Priority Queue | Efficiently selects the next vertex with the smallest tentative distance |
-| Weighted Directed Graph | Represents intersections and road connections |
+| Breadth-First Search | Traverses the graph and checks reachability |
+| Graph Reversal | Reverses directed edges for connectivity analysis |
+| Strong Connectivity | Determines whether the entire network is strongly connected |
+| Dijkstra's Algorithm | Finds minimum-weight paths |
+| Indexed Min Priority Queue | Efficiently selects the next vertex during Dijkstra's algorithm |
+| Weighted Directed Graph | Represents locations and road segments |
 
 ## Project Structure
 
@@ -50,54 +46,101 @@ Roadmap-Shortest-Path/
 └── README.md
 ```
 
-## Getting Started
-
-### Requirements
+## Requirements
 
 - Java Development Kit (JDK)
-- Terminal or another command-line environment
+- Terminal or Java IDE
 
-### Compile
+## Getting Started
 
-From the project root, run:
+Clone the repository:
+
+```bash
+git clone https://github.com/sunlitstorm/Roadmap-Shortest-Path.git
+cd Roadmap-Shortest-Path
+```
+
+Compile the source files:
 
 ```bash
 javac -d out src/onTheRoad/*.java
 ```
 
-### Run
-
-Run the navigation engine with the sample input file:
+Run the optimizer with the sample dataset:
 
 ```bash
 java -cp out onTheRoad.Optimizer data/sample.txt
 ```
 
-## Example Output
+Run the graph algorithm demonstration:
 
-For the included sample map, the engine calculates routes such as:
+```bash
+java -cp out onTheRoad.TestGraphs
+```
+
+## Input File Format
+
+The optimizer reads three sections from a text file: locations, road segments, and trip requests.
+
+Lines beginning with `#` are comments and are ignored.
+
+### 1. Locations
+
+Specify the number of locations, followed by one location name per line.
+
+Locations receive integer indices starting at `0`, based on their order in the file.
+
+### 2. Road Segments
+
+Specify the number of road segments, followed by one segment per line.
+
+Each segment contains four values:
+
+```text
+start_vertex end_vertex distance speed
+```
+
+- `start_vertex`: Starting location index.
+- `end_vertex`: Destination location index.
+- `distance`: Segment length in miles.
+- `speed`: Travel speed in miles per hour.
+
+Edges are directed. Two-way roads must be represented by separate edges in both directions.
+
+### 3. Trip Requests
+
+Specify the number of trips, followed by one request per line.
+
+Each request contains:
+
+```text
+start_vertex end_vertex optimization
+```
+
+- `start_vertex`: Starting location index.
+- `end_vertex`: Destination location index.
+- `optimization`: `D` for shortest distance or `T` for shortest travel time.
+
+The optimizer processes each request and displays the selected route and its total cost.
+
+## Sample Output
+
+The sample dataset contains 15 locations, 40 directed road segments, and 4 trip requests.
+
+Example:
 
 ```text
 Shortest distance from 1st St & 101st Ave to 3rd St & 103rd Ave is
 
- Begin at 1st St & 101st Ave
- Continue to Freeway South @ 101st Ave (0.06 miles)
- Continue to Freeway South @ 102nd Ave (2.75 miles)
- Continue to Freeway South @ 103rd Ave (3.2 miles)
- Continue to 3rd St & 103rd Ave (0.08 miles)
+Begin at 1st St & 101st Ave
+Continue to Freeway South @ 101st Ave (0.06 miles)
+Continue to Freeway South @ 102nd Ave (2.75 miles)
+Continue to Freeway South @ 103rd Ave (3.2 miles)
+Continue to 3rd St & 103rd Ave (0.08 miles)
 
 Total distance: 6.09 miles
 ```
 
-The engine also supports fastest-route calculations using estimated travel times.
+## Design Considerations
 
-## Future Improvements
-
-- Interactive map visualization of calculated routes.
-- A web-based interface for entering trip requests.
-- Visual representation of graph traversal and shortest-pat` algorithms.
-- Expanded testing with larger road networks.
-
-## Technologies
-
-Java · Graph Algorithms · Data Structures · Dijkstra's Algorithm
+The project separates graph representation,
