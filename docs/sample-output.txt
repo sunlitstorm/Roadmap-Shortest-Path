@@ -1,0 +1,8 @@
+1st St & 101st Ave -> Freeway South @ 101st Ave -> Freeway South @ 102nd Ave -> Freeway South @ 103rd Ave -> 3rd St & 103rd Ave
+Total distance: 6.09 miles
+1st St & 102nd Ave -> 2nd St & 102nd Ave -> Freeway South @ 102nd Ave -> Freeway South @ 103rd Ave -> 3rd St & 103rd Ave
+Total time: 8 mins 3.0 secs
+1st St & 103rd Ave -> 2nd St & 103rd Ave -> 3rd St & 103rd Ave -> 3rd St & 102nd Ave
+Total time: 10 mins 26.2 secs
+Freeway South @ 101st Ave -> Freeway South @ 102nd Ave -> Freeway South @ 103rd Ave
+Total distance: 5.95 miles
