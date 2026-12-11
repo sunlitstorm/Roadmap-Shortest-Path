@@ -197,6 +197,17 @@ See [Sample Output](docs/sample-output.txt) for the complete output.
 - [Benchmark Results](docs/BENCHMARKS.md): Describes the benchmark methodology and performance measurements.
 - [Sample Output](docs/sample-output.txt): Contains the complete output from the sample dataset.
 
+
+## Practical Applications
+
+This navigation engine can model road networks for applications such as:
+
+- **Campus navigation:** Finding efficient routes between buildings and campus roads.
+- **Delivery routing:** Identifying distance-efficient or time-efficient routes between delivery locations.
+- **Local road networks:** Modeling intersections, one-way streets, and highway access points.
+
+The included `data/sample.txt` file uses a synthetic road network with intersections, freeway access points, road distances, and speed estimates. It demonstrates how the engine handles different route choices without relying on a live mapping service or real-time traffic data.
+
 ## Design Considerations
 
 The project separates graph representation, input parsing, routing algorithms, and application execution into distinct classes.
