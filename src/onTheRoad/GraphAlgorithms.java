@@ -1,4 +1,3 @@
-
 package onTheRoad;
 
 import java.util.ArrayDeque;
@@ -34,6 +33,7 @@ public class GraphAlgorithms {
 
         for (int v = 0; v < graph.V(); v++) {
             for (DirectedEdge edge : graph.adj(v)) {
+                // Swap the endpoints to reverse the direction of each edge.
                 reversed.addEdge(
                         new DirectedEdge(
                                 edge.to(), edge.from(), edge.weight()
@@ -72,6 +72,7 @@ public class GraphAlgorithms {
                 int next = edge.to();
 
                 if (!graph.isVisited(next)) {
+                    // Mark each vertex when discovered so it is queued only once.
                     graph.visit(edge, graph.getDist(current)
                             + edge.weight());
                     queue.add(next);
@@ -110,9 +111,13 @@ public class GraphAlgorithms {
             }
         }
 
+        // Reachability in the original graph checks that vertex 0
+        // can reach every vertex.
         EdgeWeightedDigraph reversed = graphEdgeReversal(graph);
         breadthFirstSearch(reversed, 0);
 
+        // Reachability in the reversed graph checks that every vertex
+        // can reach vertex 0 in the original graph.
         for (int v = 0; v < reversed.V(); v++) {
             if (!reversed.isVisited(v)) {
                 return false;
@@ -145,6 +150,7 @@ public class GraphAlgorithms {
         graph.reset();
 
         for (int v = 0; v < graph.V(); v++) {
+            // Initially, no vertex has a known path from the source.
             graph.setDist(v, Double.POSITIVE_INFINITY);
         }
 
@@ -154,6 +160,8 @@ public class GraphAlgorithms {
         pq.insert(start, 0.0);
 
         while (!pq.isEmpty()) {
+            // The priority queue selects the unprocessed vertex
+            // with the smallest currently known path cost.
             int current = pq.delMin();
 
             DirectedEdge previous = graph.getEdgeTo(current);
@@ -172,12 +180,16 @@ public class GraphAlgorithms {
                 double newDistance =
                         graph.getDist(current) + edge.weight();
 
+                // Relax the edge only if it improves the known path.
+                // Visited vertices already have their finalized shortest distance.
                 if (!graph.isVisited(next)
                         && newDistance < graph.getDist(next)) {
 
                     graph.setDist(next, newDistance);
                     graph.setEdgeTo(edge);
 
+                    // Update an existing priority queue entry rather than
+                    // inserting a duplicate for the same vertex.
                     if (pq.contains(next)) {
                         pq.changeKey(next, newDistance);
                     } else {
@@ -198,6 +210,9 @@ public class GraphAlgorithms {
 
                 int current = v;
 
+                // Follow predecessor edges backward from the destination
+                // to the source, inserting each edge at the front to
+                // restore the route's forward order.
                 while (current != start) {
                     DirectedEdge edge = graph.getEdgeTo(current);
 
@@ -239,64 +254,64 @@ public class GraphAlgorithms {
         return paths.get(end);
     }
 
-	/**
-	 * Prints a shortest path and its total distance or travel time.
-	 *
-	 * @param path shortest path edges, or null if no path exists
-	 * @param isDistance true to display distance; false to display travel time
-	 * @param vertices names of graph vertices
-	 * @param start starting vertex index
-	 * @param end destination vertex index
-	 */
-	public static void printShortestPath(
-			ArrayList<DirectedEdge> path,
-			boolean isDistance,
-			List<String> vertices,
-			int start,
-			int end) {
+    /**
+     * Prints a shortest path and its total distance or travel time.
+     *
+     * @param path shortest path edges, or null if no path exists
+     * @param isDistance true to display distance; false to display travel time
+     * @param vertices names of graph vertices
+     * @param start starting vertex index
+     * @param end destination vertex index
+     */
+    public static void printShortestPath(
+            ArrayList<DirectedEdge> path,
+            boolean isDistance,
+            List<String> vertices,
+            int start,
+            int end) {
 
-		if (vertices == null) {
-			throw new IllegalArgumentException("Vertex list cannot be null.");
-		}
+        if (vertices == null) {
+            throw new IllegalArgumentException("Vertex list cannot be null.");
+        }
 
-		validateDisplayVertex(start, vertices);
-		validateDisplayVertex(end, vertices);
+        validateDisplayVertex(start, vertices);
+        validateDisplayVertex(end, vertices);
 
-		if (path == null || (path.isEmpty() && start != end)) {
-			System.out.println("No path found.");
-			return;
-		}
+        if (path == null || (path.isEmpty() && start != end)) {
+            System.out.println("No path found.");
+            return;
+        }
 
-		if (path.isEmpty()) {
-			System.out.println(
-					"Start and destination are the same: " + vertices.get(start)
-			);
+        if (path.isEmpty()) {
+            System.out.println(
+                    "Start and destination are the same: " + vertices.get(start)
+            );
 
-			if (isDistance) {
-				System.out.println("Total distance: 0.0 miles");
-			} else {
-				System.out.println("Total time: 0.0 secs");
-			}
-			return;
-		}
+            if (isDistance) {
+                System.out.println("Total distance: 0.0 miles");
+            } else {
+                System.out.println("Total time: 0.0 secs");
+            }
+            return;
+        }
 
-    double total = 0.0;
+        double total = 0.0;
 
-    System.out.print(vertices.get(path.get(0).from()));
+        System.out.print(vertices.get(path.get(0).from()));
 
-    for (DirectedEdge edge : path) {
-        System.out.print(" -> " + vertices.get(edge.to()));
-        total += edge.weight();
+        for (DirectedEdge edge : path) {
+            System.out.print(" -> " + vertices.get(edge.to()));
+            total += edge.weight();
+        }
+
+        System.out.println();
+
+        if (isDistance) {
+            System.out.printf("Total distance: %.2f miles%n", total);
+        } else {
+            System.out.println("Total time: " + hoursToHMS(total));
+        }
     }
-
-    System.out.println();
-
-    if (isDistance) {
-        System.out.printf("Total distance: %.2f miles%n", total);
-    } else {
-        System.out.println("Total time: " + hoursToHMS(total));
-    }
-}
 
     /**
      * Converts decimal hours into hours, minutes, and seconds,
@@ -316,6 +331,7 @@ public class GraphAlgorithms {
 
         seconds = Math.round(seconds * 10.0) / 10.0;
 
+        // Carry rounded seconds and minutes into the next unit when needed.
         if (seconds >= 60.0) {
             seconds = 0.0;
             minutes++;
