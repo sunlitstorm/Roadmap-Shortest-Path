@@ -30,6 +30,10 @@ The project implements graph algorithms and data structures to analyze road netw
 Roadmap-Shortest-Path/
 ├── data/
 │   └── sample.txt
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── BENCHMARKS.md
+│   └── sample-output.txt
 ├── src/
 │   └── onTheRoad/
 │       ├── Bag.java
@@ -37,6 +41,8 @@ Roadmap-Shortest-Path/
 │       ├── EdgeWeightedDigraph.java
 │       ├── FileParser.java
 │       ├── GraphAlgorithms.java
+│       ├── GraphAlgorithmsBenchmark.java
+|       ├── GraphAlgorithmsTest.java
 │       ├── IndexMinPQ.java
 │       ├── Optimizer.java
 │       ├── Segment.java
